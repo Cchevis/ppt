@@ -92,11 +92,13 @@ Codex 内置 `image_gen` 生成 B2/B3/B4 时，**必须先用 `view_image` 打�
 
 ## 关键命令
 
-```bash
+```powershell
 # B0 本次任务隔离目录（<task-slug> 用源图名或用户任务名的安全短名）
-mkdir -p "$PWD/image2pptx_runs"
-export RUN_ROOT="$(mktemp -d "$PWD/image2pptx_runs/$(date +%Y%m%d-%H%M%S)_<task-slug>_XXXXXX")"
-mkdir -p "$RUN_ROOT/editable/01/icons" "$RUN_ROOT/editable/01/prompts" "$RUN_ROOT/out/preview"
+$TaskSlug = "task-slug"
+$BaseDir = Join-Path $PWD "image2pptx_runs"
+New-Item -ItemType Directory -Force -Path $BaseDir | Out-Null
+$RUN_ROOT = Join-Path $BaseDir ("{0}_{1}_{2}" -f (Get-Date -Format "yyyyMMdd-HHmmss"), $TaskSlug, ([guid]::NewGuid().ToString("N").Substring(0, 6)))
+New-Item -ItemType Directory -Force -Path "$RUN_ROOT/editable/01/icons", "$RUN_ROOT/editable/01/prompts", "$RUN_ROOT/out/preview" | Out-Null
 
 # B1 探色（含绿则推荐改非绿底色）
 python3 scripts/probe_palette.py "$RUN_ROOT/editable/01/slide-01.png"
@@ -108,7 +110,7 @@ python3 scripts/slice_grid.py "$RUN_ROOT/editable/01/icons_t_1.png" "$RUN_ROOT/e
 # 非绿底：--auto-key none --key-color "#ff00ff"；只有严格等分且元素居中时才用 --grid 4x4
 
 # 可选：仅当用户明确要求框架切分/框架部件可移动时执行
-mkdir -p "$RUN_ROOT/editable/01/frame_parts"
+New-Item -ItemType Directory -Force -Path "$RUN_ROOT/editable/01/frame_parts" | Out-Null
 python3 scripts/slice_grid.py "$RUN_ROOT/editable/01/frame.png" "$RUN_ROOT/editable/01/frame_parts" --components --pad 0 --contact-sheet --prefix fp
 python3 scripts/frame_parts_to_icons.py "$RUN_ROOT/editable/01/frame_parts/icons_manifest.json" --ref-width <源图宽px> --ref-height <源图高px> --out "$RUN_ROOT/editable/01/frame_parts/frame_parts_layout_icons.json"
 
